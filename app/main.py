@@ -8,6 +8,7 @@ from app.routers.health_data import router as health_data_router
 from app.routers.alert import router as alert_router
 from app.routers.iot import router as iot_router
 from app.routers.device_stats import router as stats_router
+from app.routers.auth import router as auth_router 
 from app.core.scheduler import start_scheduler
 
 import app.core.firebase  # init Firebasex
@@ -35,6 +36,7 @@ app.include_router(health_data_router)
 app.include_router(alert_router)
 app.include_router(iot_router)
 app.include_router(stats_router)
+app.include_router(auth_router)  
 app.include_router(admin_router)
 
 @app.get("/")

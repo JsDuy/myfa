@@ -54,7 +54,7 @@ def clean_health_data(device_id: int, payload: dict):
     spo2 = state["spo2_filter"].filter(spo2)
 
     # 🌡️ TEMP: KHÔNG ĐƯỢC BỊA
-    raw_temp = payload.get("temperature")
+    raw_temp = payload.get("Temperature")
 
     if raw_temp is None:
         raw_temp = payload.get("temp")

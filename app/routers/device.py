@@ -16,6 +16,7 @@ from app.schemas.health_data import HealthDataResponse
 from app.models.device_member import DeviceMember
 from sqlalchemy import text
 from app.schemas.device_revoke import RevokeDeviceRequest
+from app.schemas.device import DeviceUpdate
 
 router = APIRouter(prefix="/devices", tags=["Devices"])
 
@@ -81,7 +82,41 @@ def register_device(
     }
 
 
-
+@router.put("/admin/devices/{device_uid}")
+def update_device(
+    device_uid: str,
+    payload: DeviceUpdate,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    # Kiểm tra quyền admin (nếu cần)
+    # Hoặc kiểm tra user có phải owner không
+    
+    device = db.query(Device).filter(Device.device_uid == device_uid).first()
+    if not device:
+        raise HTTPException(404, "Device not found")
+    
+    # Kiểm tra quyền (chỉ owner hoặc admin mới được sửa)
+    if device.owner_uid != user["uid"]:
+        # Nếu có role admin, bạn có thể thêm check ở đây
+        raise HTTPException(403, "Only device owner can update")
+    
+    # Cập nhật các trường
+    if payload.device_name is not None:
+        device.device_name = payload.device_name
+    if payload.device_code is not None:
+        device.device_code = payload.device_code
+    # Thêm các trường khác nếu cần
+    
+    db.commit()
+    db.refresh(device)
+    
+    # Cập nhật Firebase nếu cần
+    device_ref = get_db_ref(f"devices/{device_uid}")
+    if payload.device_name:
+        device_ref.update({"device_name": payload.device_name})
+    
+    return device
 
 @router.get("", response_model=List[schemas.Device])
 def get_devices(user=Depends(get_current_user), db: Session = Depends(get_db)):
