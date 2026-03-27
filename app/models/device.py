@@ -19,3 +19,5 @@ class Device(Base):
     owner_uid = Column(String(100), nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow)
+
+    api_key = Column(String(64), nullable=False, unique=True)

@@ -1,3 +1,5 @@
+from app.models import user
+from app.schemas import device
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
@@ -5,9 +7,9 @@ from app.models.alert import Alert
 from app.auth.auth import get_current_user
 from app.models.device import Device
 from app.models.device_member import DeviceMember
+from app.utils.permission import check_device_permission
 
 router = APIRouter(prefix="/alerts", tags=["Alerts"])
-
 
 @router.get("/")
 def get_alerts(
@@ -19,13 +21,7 @@ def get_alerts(
     if not device:
         raise HTTPException(404)
 
-    if device.owner_uid != user["uid"]:
-        member = db.query(DeviceMember).filter_by(
-            device_id=device.id,
-            user_uid=user["uid"]
-        ).first()
-        if not member:
-            raise HTTPException(403)
+    check_device_permission(db, device, user["uid"])
 
     return (
         db.query(Alert)
@@ -46,13 +42,7 @@ def get_unread_alerts(
     if not device:
         raise HTTPException(404, "Device not found")
 
-    if device.owner_uid != user["uid"]:
-        member = db.query(DeviceMember).filter_by(
-            device_id=device.id,
-            user_uid=user["uid"]
-        ).first()
-        if not member:
-            raise HTTPException(403, "No permission")
+    check_device_permission(db, device, user["uid"])
 
     # ✅ SAU KHI QUA ĐƯỢC CHECK QUYỀN
     return (
@@ -74,13 +64,7 @@ def mark_alert_read(
 
     device = db.query(Device).filter(Device.id == alert.device_id).first()
 
-    if device.owner_uid != user["uid"]:
-        member = db.query(DeviceMember).filter_by(
-            device_id=device.id,
-            user_uid=user["uid"]
-        ).first()
-        if not member:
-            raise HTTPException(403)
+    check_device_permission(db, device, user["uid"])
 
     alert.is_read = True
     db.commit()

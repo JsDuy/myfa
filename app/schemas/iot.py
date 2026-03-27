@@ -1,8 +1,12 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, validator
 from datetime import datetime
 
 class EspHealthPayload(BaseModel):
     device_code: str
+    @validator("device_code")
+    def clean_device_code(cls, v):
+        return v.strip()
+    
     seq: int | None = None
 
     heart_rate: int | None = None

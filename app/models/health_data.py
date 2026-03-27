@@ -9,7 +9,8 @@ class HealthData(Base):
     device_id = Column(
         Integer,
         ForeignKey("devices.id", ondelete="CASCADE"),
-        nullable=False
+        nullable=False,
+        index=True  
     )
 
     seq = Column(BigInteger, nullable=True)   
